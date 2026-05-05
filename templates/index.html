@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Password Strength Checker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Password Strength Checker</h2>
+
+    <!-- Password Input -->
+    <input 
+        type="password" 
+        id="password" 
+        placeholder="Enter your password"
+        oninput="checkPassword()"
+    >
+
+    <!-- Strength Meter -->
+    <div id="meter">
+        <div id="strength-bar"></div>
+    </div>
+
+    <!-- Strength Text -->
+    <p id="strength-text"></p>
+
+    <!-- Feedback -->
+    <ul id="feedback"></ul>
+</div>
+
+<script>
+async function checkPassword() {
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("/check", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password: password })
+    });
+
+    const data = await response.json();
+
+    const bar = document.getElementById("strength-bar");
+    const text = document.getElementById("strength-text");
+    const feedback = document.getElementById("feedback");
+
+    // Update bar width
+    const width = (data.score / 6) * 100;
+    bar.style.width = width + "%";
+
+    // Update color + text
+    if (data.score <= 2) {
+        bar.style.background = "red";
+        text.innerText = "Weak Password";
+    } else if (data.score <= 4) {
+        bar.style.background = "orange";
+        text.innerText = "Moderate Password";
+    } else {
+        bar.style.background = "green";
+        text.innerText = "Strong Password";
+    }
+
+    // Show reuse warning
+    if (data.reused) {
+        text.innerText += " (Already used!)";
+    }
+
+    // Show feedback
+    feedback.innerHTML = "";
+    data.feedback.forEach(item => {
+        const li = document.createElement("li");
+        li.innerText = item;
+        feedback.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
